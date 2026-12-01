@@ -34,9 +34,9 @@ public class Robot {
 
     public DcMotorEx intakeMotor;
     public DcMotorEx secondaryIntakeMotor;
+    public Servo stopperServo;
 
-    public CRServo transferServo1;
-    public CRServo transferServo2;
+    public CRServo turretServo;
     public DcMotorEx launchMotor;
 
     public Servo flowerServo1;
@@ -105,8 +105,8 @@ public class Robot {
         intakeMotor = hardwareMap.get(DcMotorEx.class, "intakeMotor");
         secondaryIntakeMotor = hardwareMap.get(DcMotorEx.class, "secondaryIntakeMotor");
 
-        transferServo1 = hardwareMap.get(CRServo.class, "transferServo1");
-        transferServo2 = hardwareMap.get(CRServo.class, "transferServo2");
+        turretServo = hardwareMap.get(CRServo.class, "turretServo");
+        stopperServo = hardwareMap.get(Servo.class, "stopperServo");
         launchMotor = hardwareMap.get(DcMotorEx.class, "launchMotor");
 
         flowerServo1 = hardwareMap.get(Servo.class, "flowerServo1");
@@ -132,9 +132,6 @@ public class Robot {
         backLeftDrive.setZeroPowerBehavior(BRAKE);
         backRightDrive.setZeroPowerBehavior(BRAKE);
         frontLeftDrive.setZeroPowerBehavior(BRAKE);
-
-        transferServo1.setDirection(FORWARD);
-        transferServo2.setDirection(REVERSE);
 
         flowerServo1.setDirection(Servo.Direction.FORWARD);
         flowerServo2.setDirection(Servo.Direction.REVERSE);

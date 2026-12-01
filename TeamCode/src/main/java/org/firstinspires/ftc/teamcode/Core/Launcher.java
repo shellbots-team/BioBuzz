@@ -8,11 +8,12 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 public class Launcher {
     private Robot robot;
 
-    public Launcher(Robot robot){
+    public Launcher(Robot robot) {
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, I, D, F);
         robot.launchMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
         this.robot = robot;
     }
+
     private double revStartTime = 0;
     private double stateStallTime = 0;
     private boolean waiting = false;
@@ -30,18 +31,37 @@ public class Launcher {
 
 
     public enum LaunchState {
-        START,
-        OTHER_BALLS,
+        AIM,
+        LAUNCH,
         WAIT,
     }
+
     private LaunchState currentLaunchState = LaunchState.WAIT;
 
     public void update() {
-        if(waiting && robot.opmode.getRuntime() - revStartTime >= 1.5) {
-            robot.transferServo1.setPower(1);
-            robot.transferServo2.setPower(1);
+        if (waiting && robot.opmode.getRuntime() - revStartTime >= 1.5) {
+            robot.secondaryIntakeMotor.setPower(1);
             waiting = false;
         }
+
+        switch (currentLaunchState) {
+            case WAIT:
+                stopLaunch();
+                if (startLaunch) {
+                    currentLaunchState = LaunchState.AIM;
+                    stateStallTime = robot.opmode.getRuntime();
+                    //aiming stuff
+                }
+                break;
+            case AIM:
+                //i don't frickin know how this works please help michael i am so so so confused
+                waiting = true;
+                currentLaunchState = LaunchState.LAUNCH;
+                break;
+            case LAUNCH:
+        }
+    }
+    /*
         //works as a timer so that the transfer servos wait until the launcher motor is up to speed
 
         switch (currentLaunchState) {
@@ -59,15 +79,6 @@ public class Launcher {
                     currentLaunchState = LaunchState.WAIT;
                 }
                 break;
-            case WAIT:
-                stopLaunch();
-                if (startLaunch) {
-                    currentLaunchState = LaunchState.START;
-                    stateStallTime = robot.opmode.getRuntime();
-                    launch();
-                }
-                break;
-        }
 
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, I, D, F);
         robot.launchMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
@@ -77,11 +88,7 @@ public class Launcher {
         robot.telemetry.addData("Start Launch", startLaunch);
         robot.telemetry.addData("State Stall Time", stateStallTime);
     }
-    /*
-    state machine creates time for new balls to launch
-    uses launch() function
-    launchTimeSpacer() is used as a timer to separate each case
-     */
+    */
 
 
     public void switchStateSwitcher() {
@@ -93,19 +100,17 @@ public class Launcher {
      * sets a timer for the new ball to get pushed back to the transfer servos, then switches the state in the launcher state machine
      */
     //acts as a timer for the launching state machine
-
     public void launch() {
         robot.launchMotor.setVelocity(launcherVelocity);
         revStartTime = robot.opmode.getRuntime();
         waiting = true;
     }
-    //this function works with the update function, it sets the motor speed, then allows the update function to go when enough time has passed
 
+    //this function works with the update function, it sets the motor speed, then allows the update function to go when enough time has passed
     public void stopLaunch() {
         robot.launchMotor.setPower(0);
-        robot.transferServo1.setPower(0);
-        robot.transferServo2.setPower(0);
         robot.secondaryIntakeMotor.setPower(0);
+        robot.stopperServo.setPosition(0);
         switchState = false;
     }
 }
