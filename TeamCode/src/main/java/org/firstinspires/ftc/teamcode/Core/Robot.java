@@ -36,7 +36,7 @@ public class Robot {
     public DcMotorEx secondaryIntakeMotor;
     public Servo stopperServo;
 
-    public CRServo turretServo;
+    public Servo turretServo;
     public DcMotorEx launchMotor;
 
     public Servo flowerServo1;
@@ -52,6 +52,7 @@ public class Robot {
 
     public Intake intake;
     public Launcher launcher;
+    public Turret turret;
 
     public DriveMode controlMode;//STANDARD_ROBOT_CENTRIC;
     public IMU.Parameters imuParameters;
@@ -105,7 +106,7 @@ public class Robot {
         intakeMotor = hardwareMap.get(DcMotorEx.class, "intakeMotor");
         secondaryIntakeMotor = hardwareMap.get(DcMotorEx.class, "secondaryIntakeMotor");
 
-        turretServo = hardwareMap.get(CRServo.class, "turretServo");
+        turretServo = hardwareMap.get(Servo.class, "turretServo");
         stopperServo = hardwareMap.get(Servo.class, "stopperServo");
         launchMotor = hardwareMap.get(DcMotorEx.class, "launchMotor");
 
@@ -140,6 +141,7 @@ public class Robot {
 
         intake = new Intake(this);
         launcher = new Launcher(this);
+        turret = new Turret(this);
 
         //This is new..
         telemetry.addData("Status", "Initialized");

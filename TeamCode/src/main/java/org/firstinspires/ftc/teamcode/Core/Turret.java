@@ -2,6 +2,9 @@ package org.firstinspires.ftc.teamcode.Core;
 
 public class Turret {
     private Robot robot;
+    public Turret(Robot robot){
+        this.robot = robot;
+    }
 
     public double turretTheta = 0;
 
@@ -23,6 +26,10 @@ public class Turret {
     }
     public double getTargetTurretAngle() {
         return getTheta() - robot.robotPosition.getHeading();
+    }
+
+    public void aim() {
+        robot.turretServo.setPosition(turretTheta / 360);
     }
 }
 

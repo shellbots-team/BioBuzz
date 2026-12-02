@@ -27,19 +27,21 @@ public class Launcher {
     private static double F = 14.4;
     private static double secondSwitchTime = 0;
 
+    private double launchDistance = 0;
     public static double launcherVelocity = 1365;
 
 
     public enum LaunchState {
-        AIM,
-        LAUNCH,
         WAIT,
+        AIM,
+        LAUNCH
     }
 
     private LaunchState currentLaunchState = LaunchState.WAIT;
 
     public void update() {
-        if (waiting && robot.opmode.getRuntime() - revStartTime >= 1.5) {
+        if (waiting && robot.launchMotor.getVelocity() == launcherVelocity) {
+            robot.stopperServo.setPosition(0.25);
             robot.secondaryIntakeMotor.setPower(1);
             waiting = false;
         }
@@ -48,38 +50,22 @@ public class Launcher {
             case WAIT:
                 stopLaunch();
                 if (startLaunch) {
-                    currentLaunchState = LaunchState.AIM;
+                    setLauncherVelocity(getLaunchDistance());
+                    robot.turret.aim();
                     stateStallTime = robot.opmode.getRuntime();
+                    currentLaunchState = LaunchState.AIM;
                     //aiming stuff
                 }
                 break;
             case AIM:
-                //i don't frickin know how this works please help michael i am so so so confused
-                waiting = true;
-                currentLaunchState = LaunchState.LAUNCH;
+                if (robot.opmode.getRuntime() - stateStallTime >= 0.25) {
+                    launch();
+                    currentLaunchState = LaunchState.LAUNCH;
+                }
                 break;
             case LAUNCH:
+                break;
         }
-    }
-    /*
-        //works as a timer so that the transfer servos wait until the launcher motor is up to speed
-
-        switch (currentLaunchState) {
-            case START:
-                if (robot.opmode.getRuntime() - stateStallTime >= secondSwitchTime) {
-                    robot.secondaryIntakeMotor.setPower(0.5);
-                    stateStallTime = robot.opmode.getRuntime();
-                    currentLaunchState = LaunchState.OTHER_BALLS;
-                }
-                break;
-            case OTHER_BALLS:
-                if (robot.opmode.getRuntime() - stateStallTime >= 6) {
-                    startLaunch = false;
-                    switchState = false;
-                    currentLaunchState = LaunchState.WAIT;
-                }
-                break;
-
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, I, D, F);
         robot.launchMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
 
@@ -88,8 +74,13 @@ public class Launcher {
         robot.telemetry.addData("Start Launch", startLaunch);
         robot.telemetry.addData("State Stall Time", stateStallTime);
     }
-    */
 
+    private double getLaunchDistance() {
+        return Math.sqrt(robot.turret.getDistanceX() * robot.turret.getDistanceX() + robot.turret.getDistanceY() * robot.turret.getDistanceY());
+    }
+    private void setLauncherVelocity(double distance) {
+        //launcherVelocity = tuning :(
+    }
 
     public void switchStateSwitcher() {
         startLaunch = true;
