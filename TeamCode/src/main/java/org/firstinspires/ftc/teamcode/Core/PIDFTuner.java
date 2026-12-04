@@ -65,6 +65,11 @@ public class PIDFTuner extends OpMode {
     public void loop() {
         robot.update();
         telemetry.addData("Velocity", robot.launchMotor.getVelocity());
+        telemetry.addData("X Cord", robot.robotPosition.getX());
+        telemetry.addData("Y Cord", robot.robotPosition.getY());
+        telemetry.addData("Theta", robot.turret.getTheta());
+        telemetry.addData("Launch Distance", robot.launcher.getLaunchDistance());
+
         if (gamepad2.rightTriggerWasPressed()) {
             robot.launcher.switchStateSwitcher();
         }
@@ -72,7 +77,7 @@ public class PIDFTuner extends OpMode {
             robot.launcher.stopLaunch();
         }
         if (gamepad2.crossWasPressed()) {
-            robot.launcher.switchStateSwitcher();
+            robot.turret.switchCurrentHive();
         }
         Robot.panelsTelemetry.addData("Target Speed", robot.launcher.launcherVelocity);
         Robot.panelsTelemetry.addData("Motor Speed", robot.launchMotor.getVelocity());
