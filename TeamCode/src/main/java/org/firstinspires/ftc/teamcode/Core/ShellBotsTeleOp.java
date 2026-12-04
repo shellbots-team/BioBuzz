@@ -186,6 +186,8 @@ public class ShellBotsTeleOp extends OpMode {
 
         intakeAndOuttake();
 
+        switchCurrentHive();
+
         switchAlliance();
 
         controlMode();
@@ -288,6 +290,12 @@ public class ShellBotsTeleOp extends OpMode {
          if (gamepad2.dpadUpWasPressed()) {
              robot.intake.flowerBarUp();
          }
+     }
+
+     private void switchCurrentHive() {
+        if (gamepad2.crossWasPressed()) {
+            robot.turret.switchCurrentHive();
+        }
      }
 
     private void controlMode() {

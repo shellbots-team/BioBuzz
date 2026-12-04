@@ -15,6 +15,16 @@ public class Turret {
     private int currentHiveX = scoringHiveX;
     private int currentHiveY = scoringHiveY;
 
+    public void switchCurrentHive() {
+        if (currentHiveX == scoringHiveX) {
+            currentHiveX = audienceHiveX;
+            currentHiveY = audienceHiveY;
+        } else if (currentHiveX == audienceHiveX) {
+            currentHiveX = scoringHiveX;
+            currentHiveY = scoringHiveY;
+        }
+    }
+
     public double getDistanceY() {
         return currentHiveY - robot.robotPosition.getY();
     }
