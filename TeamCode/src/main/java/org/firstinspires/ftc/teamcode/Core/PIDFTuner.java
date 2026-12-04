@@ -68,7 +68,6 @@ public class PIDFTuner extends OpMode {
         telemetry.addData("X Cord", robot.robotPosition.getX());
         telemetry.addData("Y Cord", robot.robotPosition.getY());
         telemetry.addData("Theta", robot.turret.getTheta());
-        telemetry.addData("Launch Distance", robot.launcher.getLaunchDistance());
 
         if (gamepad2.rightTriggerWasPressed()) {
             robot.launcher.switchStateSwitcher();
