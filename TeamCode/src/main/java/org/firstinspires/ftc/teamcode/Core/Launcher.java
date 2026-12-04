@@ -46,15 +46,14 @@ public class Launcher {
             waiting = false;
         }
 
+        //TODO replace timer in AIM case to limelight checking if the turret is locked on
         switch (currentLaunchState) {
             case WAIT:
-                stopLaunch();
                 if (startLaunch) {
                     setLauncherVelocity(getLaunchDistance());
                     robot.turret.aim();
                     stateStallTime = robot.opmode.getRuntime();
                     currentLaunchState = LaunchState.AIM;
-                    //aiming stuff
                 }
                 break;
             case AIM:
@@ -64,6 +63,10 @@ public class Launcher {
                 }
                 break;
             case LAUNCH:
+                if (robot.opmode.getRuntime() - stateStallTime >= 3) {
+                    stopLaunch();
+                    currentLaunchState = LaunchState.WAIT;
+                }
                 break;
         }
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, I, D, F);
@@ -93,7 +96,6 @@ public class Launcher {
     //acts as a timer for the launching state machine
     public void launch() {
         robot.launchMotor.setVelocity(launcherVelocity);
-        revStartTime = robot.opmode.getRuntime();
         waiting = true;
     }
 
