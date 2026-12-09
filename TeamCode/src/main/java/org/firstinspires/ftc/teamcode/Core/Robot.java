@@ -39,8 +39,9 @@ public class Robot {
     public Servo turretServo;
     public DcMotorEx launchMotor;
 
-    public Servo flowerServo1;
-    public Servo flowerServo2;
+    //TODO add back flower servo
+    //public Servo flowerServo1;
+    //public Servo flowerServo2;
 
     public VoltageSensor voltageSensor;
 
@@ -110,8 +111,9 @@ public class Robot {
         stopperServo = hardwareMap.get(Servo.class, "stopperServo");
         launchMotor = hardwareMap.get(DcMotorEx.class, "launchMotor");
 
-        flowerServo1 = hardwareMap.get(Servo.class, "flowerServo1");
-        flowerServo2 = hardwareMap.get(Servo.class, "flowerServo2");
+        //TODO
+        //flowerServo1 = hardwareMap.get(Servo.class, "flowerServo1");
+        //flowerServo2 = hardwareMap.get(Servo.class, "flowerServo2");
 
         voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
 
@@ -134,10 +136,11 @@ public class Robot {
         backRightDrive.setZeroPowerBehavior(BRAKE);
         frontLeftDrive.setZeroPowerBehavior(BRAKE);
 
-        flowerServo1.setDirection(Servo.Direction.FORWARD);
-        flowerServo2.setDirection(Servo.Direction.REVERSE);
-
-        launchMotor.setDirection(REVERSE);
+        intakeMotor.setDirection(REVERSE);
+        secondaryIntakeMotor.setDirection(REVERSE);
+        //TODO
+        //flowerServo1.setDirection(Servo.Direction.FORWARD);
+        //flowerServo2.setDirection(Servo.Direction.REVERSE);
 
         intake = new Intake(this);
         launcher = new Launcher(this);

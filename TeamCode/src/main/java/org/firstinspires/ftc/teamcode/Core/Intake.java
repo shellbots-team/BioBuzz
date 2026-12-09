@@ -24,6 +24,8 @@ public class Intake {
         robot.secondaryIntakeMotor.setPower(0);
     }
 
+    //TODO
+    /*
     public void flowerBarDown() {
         robot.flowerServo1.setPosition(0);
         robot.flowerServo2.setPosition(0);
@@ -33,4 +35,5 @@ public class Intake {
         robot.flowerServo1.setPosition(1);
         robot.flowerServo2.setPosition(1);
     }
+     */
 }

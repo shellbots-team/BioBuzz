@@ -51,7 +51,8 @@ public class ShellbotsFlowerAuto extends LinearOpMode {
         auto.moveAndStall(LEFT, 1000, 0);
         auto.moveAndStall(FORWARD, 1800, 0);
         auto.moveAndStall(RIGHT, 1200, 0);
-        robot.intake.flowerBarDown();
+        //TODO
+        //robot.intake.flowerBarDown();
         auto.moveAndStall(FORWARD, 100, 0);
         auto.moveAndStall(BACKWARD, 100, 0);
         auto.moveAndStall(TURN_LEFT, 100, 0);

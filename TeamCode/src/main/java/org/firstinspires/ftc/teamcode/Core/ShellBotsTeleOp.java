@@ -180,7 +180,8 @@ public class ShellBotsTeleOp extends OpMode {
             doTelemetryStuff();
         }
 
-        flowerBar();
+        //TODO
+        //flowerBar();
 
         launch();
 
@@ -191,6 +192,8 @@ public class ShellBotsTeleOp extends OpMode {
         switchAlliance();
 
         controlMode();
+
+        stopperServoTester();
 
         Robot.panelsTelemetry.addData("Target Speed", robot.launcher.launcherVelocity);
         Robot.panelsTelemetry.addData("Motor Speed", robot.launchMotor.getVelocity());
@@ -283,6 +286,8 @@ public class ShellBotsTeleOp extends OpMode {
         }
     }
 
+    //TODO
+    /*
      private void flowerBar() {
          if (gamepad2.dpadDownWasPressed()) {
              robot.intake.flowerBarDown();
@@ -291,6 +296,8 @@ public class ShellBotsTeleOp extends OpMode {
              robot.intake.flowerBarUp();
          }
      }
+
+     */
 
      private void switchCurrentHive() {
         if (gamepad2.crossWasPressed()) {
@@ -368,6 +375,24 @@ public class ShellBotsTeleOp extends OpMode {
             telemetry.addData("Pedro Target Position: ", trackTarget);
         } else if (trackTarget == null) {
             trackTarget = new Pose(72, 72, 0);
+        }
+    }
+
+    private void stopperServoTester() {
+        if (gamepad1.squareWasPressed()) {
+            robot.stopperServo.setPosition(1);
+        }
+        if (gamepad1.dpadLeftWasPressed()) {
+            robot.stopperServo.setPosition(0.5);
+        }
+        if (gamepad1.triangleWasPressed()) {
+            robot.stopperServo.setPosition(0);
+        }
+        if (gamepad1.dpadRightWasPressed()) {
+            robot.stopperServo.setPosition(-0.25);
+        }
+        if (gamepad1.circleWasPressed()) {
+            robot.stopperServo.setPosition(-1);
         }
     }
 

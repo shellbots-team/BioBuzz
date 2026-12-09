@@ -50,7 +50,8 @@ public class Launcher {
         switch (currentLaunchState) {
             case WAIT:
                 if (startLaunch) {
-                    setLauncherVelocity(getLaunchDistance());
+                    //setLauncherVelocity(getLaunchDistance());
+                    startLaunch = false;
                     robot.turret.aim();
                     stateStallTime = robot.opmode.getRuntime();
                     currentLaunchState = LaunchState.AIM;
