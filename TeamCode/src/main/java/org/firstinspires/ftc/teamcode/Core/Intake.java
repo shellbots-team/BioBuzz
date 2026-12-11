@@ -16,10 +16,11 @@ public class Intake {
         robot.stopperServo.setPosition(0.25);
         robot.intakeMotor.setPower(-1);
         robot.secondaryIntakeMotor.setPower(-1);
-        robot.stopperServo.setPosition(0);
+        robot.stopperServo.setPosition(0.4);
     }
 
     public void stopIntake() {
+        robot.stopperServo.setPosition(1);
         robot.intakeMotor.setPower(0);
         robot.secondaryIntakeMotor.setPower(0);
     }

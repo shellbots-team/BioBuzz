@@ -20,6 +20,7 @@ public class Launcher {
 
     private boolean switchState = false;
     private boolean startLaunch = false;
+    private boolean startLaunchNoTurret = false;
 
     private static double P = 35;
     private static double I = 0;
@@ -30,13 +31,17 @@ public class Launcher {
     private double launchDistance = 0;
     public static double launcherVelocity = 1365;
 
+    public enum LaunchStateNoTurret {
+        WAIT,
+        LAUNCH
+    }
+    private LaunchStateNoTurret currentLaunchStateNoTurret = LaunchStateNoTurret.WAIT;
 
     public enum LaunchState {
         WAIT,
         AIM,
         LAUNCH
     }
-
     private LaunchState currentLaunchState = LaunchState.WAIT;
 
     public void update() {
@@ -46,6 +51,21 @@ public class Launcher {
             waiting = false;
         }
 
+        switch (currentLaunchStateNoTurret) {
+            case WAIT:
+                if (startLaunchNoTurret) {
+                    startLaunchNoTurret = false;
+                    launch();
+                    currentLaunchStateNoTurret = LaunchStateNoTurret.LAUNCH;
+                }
+                break;
+            case LAUNCH:
+                if (robot.opmode.getRuntime() - stateStallTime >= 3) {
+                    stopLaunch();
+                    currentLaunchStateNoTurret = LaunchStateNoTurret.WAIT;
+                }
+                break;
+        }
         //TODO replace timer in AIM case to limelight checking if the turret is locked on
         switch (currentLaunchState) {
             case WAIT:
@@ -86,6 +106,10 @@ public class Launcher {
         //launcherVelocity = tuning :(
     }
 
+    public void switchStateSwitcherNoTurret() {
+        startLaunchNoTurret = true;
+    }
+
     public void switchStateSwitcher() {
         startLaunch = true;
     }
@@ -96,6 +120,7 @@ public class Launcher {
      */
     //acts as a timer for the launching state machine
     public void launch() {
+        robot.stopperServo.setPosition(0.4);
         robot.launchMotor.setVelocity(launcherVelocity);
         waiting = true;
     }
@@ -104,7 +129,7 @@ public class Launcher {
     public void stopLaunch() {
         robot.launchMotor.setPower(0);
         robot.secondaryIntakeMotor.setPower(0);
-        robot.stopperServo.setPosition(0);
+        robot.stopperServo.setPosition(1);
         switchState = false;
     }
 }
