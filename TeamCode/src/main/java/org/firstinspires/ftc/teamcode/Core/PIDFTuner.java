@@ -56,7 +56,6 @@ public class PIDFTuner extends OpMode {
         telemetry.addData("HYPE", "Let's do this!!!");
         gamepad1.setLedColor(0, 0, 255, 10);
         gamepad2.setLedColor(0, 0, 255, 10);
-
     }
 
     /**

@@ -185,6 +185,10 @@ public class ShellBotsTeleOp extends OpMode {
 
         launch();
 
+        openIntake();
+
+        runLaunchMotor();
+
         intakeAndOuttake();
 
         switchCurrentHive();
@@ -299,10 +303,21 @@ public class ShellBotsTeleOp extends OpMode {
 
      */
 
+    private void openIntake() {
+        if (gamepad2.squareWasPressed()) {
+            robot.stopperServo.setPosition(0.4);
+        }
+    }
+
      private void switchCurrentHive() {
         if (gamepad2.crossWasPressed()) {
             robot.turret.switchCurrentHive();
         }
+     }
+     private void runLaunchMotor() {
+         if (gamepad2.circleWasPressed()) {
+             robot.launcher.runLaunchWheel();
+         }
      }
 
      private void resetTurret() {

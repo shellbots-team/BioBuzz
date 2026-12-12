@@ -22,14 +22,14 @@ public class Launcher {
     private boolean startLaunch = false;
     private boolean startLaunchNoTurret = false;
 
-    private static double P = 35;
+    private static double P = 15.5;
     private static double I = 0;
     private static double D = 0;
-    private static double F = 14.4;
+    private static double F = 13.2;
     private static double secondSwitchTime = 0;
 
     private double launchDistance = 0;
-    public static double launcherVelocity = 1365;
+    public static double launcherVelocity = 1800;
 
     public enum LaunchStateNoTurret {
         WAIT,
@@ -44,6 +44,13 @@ public class Launcher {
     }
     private LaunchState currentLaunchState = LaunchState.WAIT;
 
+    /**
+    *This update function runs the state machine for the launcher, has a check for the launcher to get up to speed, and updates some telemetry.
+     *The state machine gets started with the switchStateSwitcher function, which sets startLaunch to true.
+     *It then aims until enough time has passed, turning the turret (will be replaced with limelight).
+     *It then launches until enough time has passed, where it goes back to waiting for switchStateSwitcher.
+     * We temporarily also have another state machine that doesn't aim the turret
+     */
     public void update() {
         if (waiting && robot.launchMotor.getVelocity() == launcherVelocity) {
             robot.stopperServo.setPosition(0.25);
@@ -92,11 +99,12 @@ public class Launcher {
         }
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, I, D, F);
         robot.launchMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
-
         robot.telemetry.addData("Launcher State", currentLaunchState);
         robot.telemetry.addData("Switch State", switchState);
         robot.telemetry.addData("Start Launch", startLaunch);
         robot.telemetry.addData("State Stall Time", stateStallTime);
+        robot.telemetry.addData("Launch Velocity", robot.launchMotor.getVelocity());
+        robot.telemetry.addData("Target Velocity", launcherVelocity);
     }
 
     private double getLaunchDistance() {
@@ -104,6 +112,10 @@ public class Launcher {
     }
     private void setLauncherVelocity(double distance) {
         //launcherVelocity = tuning :(
+    }
+
+    public void runLaunchWheel() {
+        robot.launchMotor.setVelocity(launcherVelocity);
     }
 
     public void switchStateSwitcherNoTurret() {

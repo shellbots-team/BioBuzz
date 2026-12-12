@@ -7,9 +7,10 @@ import static org.firstinspires.ftc.teamcode.Core.Robot.MoveDirection.RIGHT;
 import static org.firstinspires.ftc.teamcode.Core.Robot.MoveDirection.TURN_LEFT;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-
+@Disabled
 @Autonomous(group = "Core", name = "ShellbotFlowerAuto")
 public class ShellbotsFlowerAuto extends LinearOpMode {
     private Robot robot;
