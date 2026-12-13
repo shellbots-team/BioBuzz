@@ -6,8 +6,6 @@ public class Turret {
         this.robot = robot;
     }
 
-    public double turretTheta = 0;
-
     private final int scoringHiveY = 55;
     private final int audienceHiveY = 89;
     private final int scoringHiveX = 55;
@@ -39,7 +37,7 @@ public class Turret {
     }
 
     public void aim() {
-        robot.turretServo.setPosition(turretTheta / 360);
+        robot.turretServo.setPosition(getTargetTurretAngle() / 360);
     }
 }
 
