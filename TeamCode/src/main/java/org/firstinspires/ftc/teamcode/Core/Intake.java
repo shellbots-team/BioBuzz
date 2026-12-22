@@ -13,10 +13,14 @@ public class Intake {
     }
 
     public void runOuttake() {
+        robot.intakeMotor.setPower(-1);
+    }
+
+    public void runEmergencyOuttake() {
         robot.stopperServo.setPosition(0.25);
         robot.intakeMotor.setPower(-1);
         robot.secondaryIntakeMotor.setPower(-1);
-        robot.stopperServo.setPosition(0.4);
+        robot.stopperServo.setPosition(0.45);
     }
 
     public void stopIntake() {
@@ -25,16 +29,12 @@ public class Intake {
         robot.secondaryIntakeMotor.setPower(0);
     }
 
-    //TODO
-    /*
     public void flowerBarDown() {
         robot.flowerServo1.setPosition(0);
-        robot.flowerServo2.setPosition(0);
-    }
-
-    public void flowerBarUp() {
-        robot.flowerServo1.setPosition(1);
         robot.flowerServo2.setPosition(1);
     }
-     */
+    public void flowerBarUp() {
+        robot.flowerServo1.setPosition(1);
+        robot.flowerServo2.setPosition(0);
+    }
 }

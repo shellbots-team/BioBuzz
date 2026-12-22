@@ -9,7 +9,7 @@ import android.annotation.SuppressLint;
 import com.bylazar.panels.Panels;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
-import com.pedropathing.geometry.Pose;
+import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -39,10 +39,8 @@ public class Robot {
 
     public Servo turretServo;
     public DcMotorEx launchMotor;
-
-    //TODO add back flower servo
-    //public Servo flowerServo1;
-    //public Servo flowerServo2;
+    public Servo flowerServo1;
+    public Servo flowerServo2;
 
     public VoltageSensor voltageSensor;
 
@@ -111,10 +109,8 @@ public class Robot {
         turretServo = hardwareMap.get(Servo.class, "turretServo");
         stopperServo = hardwareMap.get(Servo.class, "stopperServo");
         launchMotor = hardwareMap.get(DcMotorEx.class, "launchMotor");
-
-        //TODO
-        //flowerServo1 = hardwareMap.get(Servo.class, "flowerServo1");
-        //flowerServo2 = hardwareMap.get(Servo.class, "flowerServo2");
+        flowerServo1 = hardwareMap.get(Servo.class, "flowerServo1");
+        flowerServo2 = hardwareMap.get(Servo.class, "flowerServo2");
 
         voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
 
@@ -139,9 +135,6 @@ public class Robot {
 
         intakeMotor.setDirection(REVERSE);
         secondaryIntakeMotor.setDirection(REVERSE);
-        //TODO
-        //flowerServo1.setDirection(Servo.Direction.FORWARD);
-        //flowerServo2.setDirection(Servo.Direction.REVERSE);
 
         intake = new Intake(this);
         launcher = new Launcher(this);
@@ -158,6 +151,7 @@ public class Robot {
      */
     public void update() {
         launcher.update();
+        turret.update();
     }
 
 

@@ -29,7 +29,13 @@ public class Launcher {
     private static double secondSwitchTime = 0;
 
     private double launchDistance = 0;
-    public static double launcherVelocity = 1800;
+    public static double launcherVelocity = 1750;
+    private enum launchPos {
+        FRONT_LAUNCH,
+        SIDE_LAUNCH,
+        AUTO_LAUNCH
+    }
+    private launchPos currentLaunchPos = launchPos.FRONT_LAUNCH;
 
     public enum LaunchStateNoTurret {
         WAIT,
@@ -52,9 +58,8 @@ public class Launcher {
      * We temporarily also have another state machine that doesn't aim the turret
      */
     public void update() {
-        if (waiting && robot.launchMotor.getVelocity() == launcherVelocity) {
-            robot.stopperServo.setPosition(0.25);
-            robot.secondaryIntakeMotor.setPower(1);
+        if (waiting && robot.launchMotor.getVelocity() >= launcherVelocity - 60) {
+            robot.secondaryIntakeMotor.setPower(0.8);
             waiting = false;
         }
 
@@ -63,17 +68,19 @@ public class Launcher {
                 if (startLaunchNoTurret) {
                     startLaunchNoTurret = false;
                     launch();
+                    stateStallTime = robot.opmode.getRuntime();
                     currentLaunchStateNoTurret = LaunchStateNoTurret.LAUNCH;
                 }
                 break;
             case LAUNCH:
-                if (robot.opmode.getRuntime() - stateStallTime >= 3) {
+                if (robot.opmode.getRuntime() - stateStallTime >= 4) {
                     stopLaunch();
                     currentLaunchStateNoTurret = LaunchStateNoTurret.WAIT;
                 }
                 break;
         }
         //TODO replace timer in AIM case to limelight checking if the turret is locked on
+        /*
         switch (currentLaunchState) {
             case WAIT:
                 if (startLaunch) {
@@ -97,23 +104,26 @@ public class Launcher {
                 }
                 break;
         }
+
+         */
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, I, D, F);
         robot.launchMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
-        robot.telemetry.addData("Launcher State", currentLaunchState);
+        robot.telemetry.addData("Launcher State", currentLaunchStateNoTurret);
         robot.telemetry.addData("Switch State", switchState);
         robot.telemetry.addData("Start Launch", startLaunch);
         robot.telemetry.addData("State Stall Time", stateStallTime);
         robot.telemetry.addData("Launch Velocity", robot.launchMotor.getVelocity());
         robot.telemetry.addData("Target Velocity", launcherVelocity);
+        robot.telemetry.addData("Launch Pose", currentLaunchPos);
     }
-
+/*
     private double getLaunchDistance() {
         return Math.sqrt(robot.turret.getDistanceX() * robot.turret.getDistanceX() + robot.turret.getDistanceY() * robot.turret.getDistanceY());
     }
     private void setLauncherVelocity(double distance) {
         //launcherVelocity = tuning :(
     }
-
+*/
     public void runLaunchWheel() {
         robot.launchMotor.setVelocity(launcherVelocity);
     }
@@ -125,14 +135,29 @@ public class Launcher {
     public void switchStateSwitcher() {
         startLaunch = true;
     }
-    //allows me to change the state machines from other classes because I couldn't figure out how to do it
 
+    public void switchToFrontLaunch() {
+        launcherVelocity = 1700;
+        currentLaunchPos = launchPos.FRONT_LAUNCH;
+    }
+    public void switchToSideLaunch() {
+        launcherVelocity = 1780;
+        currentLaunchPos = launchPos.SIDE_LAUNCH;
+    }
+    public void switchToAutoFrontLaunch() {
+        launcherVelocity = 1670;
+        currentLaunchPos = launchPos.AUTO_LAUNCH;
+    }
+    public void switchToAutoSideLaunch() {
+        launcherVelocity = 1660;
+        currentLaunchPos = launchPos.AUTO_LAUNCH;
+    }
     /**
      * sets a timer for the new ball to get pushed back to the transfer servos, then switches the state in the launcher state machine
      */
     //acts as a timer for the launching state machine
     public void launch() {
-        robot.stopperServo.setPosition(0.4);
+        robot.stopperServo.setPosition(0.45);
         robot.launchMotor.setVelocity(launcherVelocity);
         waiting = true;
     }

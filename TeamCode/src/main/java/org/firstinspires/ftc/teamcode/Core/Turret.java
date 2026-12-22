@@ -13,6 +13,10 @@ public class Turret {
     private int currentHiveX = scoringHiveX;
     private int currentHiveY = scoringHiveY;
 
+    public void update() {
+        robot.telemetry.addData("Current Hive", currentHiveX);
+    }
+
     public void switchCurrentHive() {
         if (currentHiveX == scoringHiveX) {
             currentHiveX = audienceHiveX;
@@ -22,7 +26,7 @@ public class Turret {
             currentHiveY = scoringHiveY;
         }
     }
-
+/*
     public double getDistanceY() {
         return currentHiveY - robot.robotPosition.getY();
     }
@@ -39,5 +43,6 @@ public class Turret {
     public void aim() {
         robot.turretServo.setPosition(getTargetTurretAngle() / 360);
     }
+ */
 }
 

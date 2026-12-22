@@ -1,15 +1,17 @@
 package org.firstinspires.ftc.teamcode.Core;
 
+import static org.firstinspires.ftc.teamcode.Core.Robot.MoveDirection.BACKWARD;
 import static org.firstinspires.ftc.teamcode.Core.Robot.MoveDirection.FORWARD;
 import static org.firstinspires.ftc.teamcode.Core.Robot.MoveDirection.LEFT;
 import static org.firstinspires.ftc.teamcode.Core.Robot.MoveDirection.TURN_LEFT;
+import static org.firstinspires.ftc.teamcode.Core.Robot.MoveDirection.TURN_RIGHT;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 
-@Autonomous(group = "Core", name = "ShellbotMiddleAuto")
-public class ShellbotThroughMiddleAuto extends LinearOpMode {
+@Autonomous(group = "Core", name = "Front Flower")
+public class FrontFlowerAuto extends LinearOpMode {
     private Robot robot;
     private AutonomousPLUS auto;
 
@@ -18,7 +20,6 @@ public class ShellbotThroughMiddleAuto extends LinearOpMode {
 
     private boolean launching = false;
     private double launchStartTime = 0;
-
 
     public void runOpMode() {
 
@@ -35,26 +36,40 @@ public class ShellbotThroughMiddleAuto extends LinearOpMode {
         robot.readyHardware();
         blackboard.put(ALLIANCE_KEY, "RED");
 
-        waitForStart();
-
         auto.speed = 0.5;
 
+        waitForStart();
+
         //The code to run once play has been pressed goes here.
-        auto.moveAndStall(FORWARD, 700, 0);
+        robot.launcher.switchToAutoFrontLaunch();
+        robot.intake.flowerBarUp();
+        auto.moveAndStall(FORWARD, 100, 0);
         launching = true;
-        robot.launcher.switchStateSwitcher();
+        robot.launcher.switchStateSwitcherNoTurret();
         waitWhileLaunching();
         robot.launcher.stopLaunch();
-        auto.moveAndStall(TURN_LEFT, 25, 0);
-        auto.moveAndStall(FORWARD, 2700, 0);
-        auto.moveAndStall(LEFT, 1400, 0);
+        auto.moveAndStall(LEFT, 1000, 0);
+        auto.moveAndStall(FORWARD, 1165, 0);
+        robot.intake.flowerBarDown();
+        auto.moveAndStall(TURN_LEFT, 680, 0);
+        robot.intake.runIntake();
+        auto.moveAndStall(FORWARD, 420, 0);
+        sleep(2000);
+        auto.moveAndStall(BACKWARD, 220, 0);
+        auto.moveAndStall(FORWARD, 50, 0);
+        auto.moveAndStall(BACKWARD, 50, 0);
+        auto.moveAndStall(FORWARD, 50, 0);
+        auto.moveAndStall(TURN_RIGHT, 1380, 0);
+        robot.intake.stopIntake();
+        robot.intake.flowerBarUp();
+        auto.moveAndStall(LEFT, 1300, 0);
+        auto.moveAndStall(BACKWARD, 20, 0);
     }
-
     private void waitWhileLaunching() {
         launchStartTime = getRuntime();
         while (launching) {
             robot.launcher.update();
-            if (getRuntime() - launchStartTime >= 10) {
+            if (getRuntime() - launchStartTime >= 3.5) {
                 launching = false;
             }
             sleep(1);

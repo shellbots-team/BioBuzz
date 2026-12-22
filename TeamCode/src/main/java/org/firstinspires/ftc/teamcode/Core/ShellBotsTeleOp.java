@@ -9,7 +9,7 @@ import static org.firstinspires.ftc.teamcode.Core.Robot.DriveMode.STANDARD_ROBOT
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.panels.Panels;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.geometry.Pose;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.IMU;
@@ -87,9 +87,9 @@ public class ShellBotsTeleOp extends OpMode {
         Pose startingPose = grabStartPose();
 
         robot.robotPosition = new Pose(
-                startingPose.getX(),
-                startingPose.getY(),
-                startingPose.getHeading()
+                startingPose.x(),
+                startingPose.y(),
+                startingPose.heading()
         );
 
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(10, 0, 0, 12.31842);
@@ -155,8 +155,9 @@ public class ShellBotsTeleOp extends OpMode {
         telemetry.addData("HYPE", "Let's do this!!!");
         gamepad1.setLedColor(0, 0, 255, 10);
         gamepad2.setLedColor(0, 0, 255, 10);
-
         robot.enableBrakes();
+        robot.stopperServo.setPosition(1);
+        robot.intake.flowerBarUp();
     }
 
     /**
@@ -180,18 +181,15 @@ public class ShellBotsTeleOp extends OpMode {
             doTelemetryStuff();
         }
 
-        //TODO
-        //flowerBar();
+        flowerBar();
 
         launch();
 
-        openIntake();
+        switchCurrentHive();
 
-        runLaunchMotor();
+        switchLaunchPose();
 
         intakeAndOuttake();
-
-        switchCurrentHive();
 
         switchAlliance();
 
@@ -214,9 +212,9 @@ public class ShellBotsTeleOp extends OpMode {
      */
     public void stop() {
         telemetry.addData("Status", "Robot Stopped");
-        blackboard.put("PedroX", robot.robotPosition.getX());
-        blackboard.put("PedroY", robot.robotPosition.getY());
-        blackboard.put("PedroHeading", Math.toRadians(robot.robotPosition.getHeading()));
+        blackboard.put("PedroX", robot.robotPosition.x());
+        blackboard.put("PedroY", robot.robotPosition.y());
+        blackboard.put("PedroHeading", Math.toRadians(robot.robotPosition.heading()));
         if (killSwitchActivated){
             telemetry.addLine("Killswitch Hit!");
         }
@@ -272,11 +270,13 @@ public class ShellBotsTeleOp extends OpMode {
     }
 
     private void intakeAndOuttake() {
-        if (gamepad2.left_bumper) {
+        if (gamepad2.dpad_left) {
+            robot.intake.runEmergencyOuttake();
+        } else if (gamepad2.left_bumper) {
             robot.intake.runOuttake();
         } else if (gamepad2.right_bumper) {
             robot.intake.runIntake();
-        } else if (gamepad2.leftBumperWasReleased() || gamepad2.rightBumperWasReleased()){
+        } else if (gamepad2.leftBumperWasReleased() || gamepad2.rightBumperWasReleased() || gamepad2.crossWasReleased()){
             robot.intake.stopIntake();
         }
     }
@@ -290,8 +290,6 @@ public class ShellBotsTeleOp extends OpMode {
         }
     }
 
-    //TODO
-    /*
      private void flowerBar() {
          if (gamepad2.dpadDownWasPressed()) {
              robot.intake.flowerBarDown();
@@ -301,22 +299,16 @@ public class ShellBotsTeleOp extends OpMode {
          }
      }
 
-     */
-
-    private void openIntake() {
-        if (gamepad2.squareWasPressed()) {
-            robot.stopperServo.setPosition(0.4);
-        }
-    }
-
      private void switchCurrentHive() {
-        if (gamepad2.crossWasPressed()) {
+        if (gamepad2.dpadLeftWasPressed()) {
             robot.turret.switchCurrentHive();
         }
      }
-     private void runLaunchMotor() {
-         if (gamepad2.circleWasPressed()) {
-             robot.launcher.runLaunchWheel();
+     private void switchLaunchPose() {
+         if (gamepad2.squareWasPressed() && !gamepad2.start) {
+            robot.launcher.switchToFrontLaunch();
+         } else if (gamepad2.circleWasPressed()) {
+             robot.launcher.switchToSideLaunch();
          }
      }
 
@@ -377,6 +369,12 @@ public class ShellBotsTeleOp extends OpMode {
         telemetry.addLine("Blackboard:");
         telemetry.addData("Last saved Alliance", blackboard.get(ALLIANCE_KEY));
         telemetry.addData("Position grab successful", blackboardPositioningSucessful);
+
+        telemetry.addLine();
+        telemetry.addData("Front Right Motor Pos", robot.frontRightDrive.getCurrentPosition());
+        telemetry.addData("Front Left Motor Pos", robot.frontLeftDrive.getCurrentPosition());
+        telemetry.addData("Back Right Motor Pos", robot.backRightDrive.getCurrentPosition());
+        telemetry.addData("Back Left Motor Pos", robot.backLeftDrive.getCurrentPosition());
 
         telemetry.update();
     }

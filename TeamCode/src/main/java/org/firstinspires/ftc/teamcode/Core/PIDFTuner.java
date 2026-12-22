@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Core;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -19,6 +20,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
  * If you ever have problems with the program not showing up on the driver hub, it's probably because of that.
  * <p>
  */
+@Disabled
 @TeleOp(name = "PIDF Tuner", group = "Core")
 public class PIDFTuner extends OpMode {
 
@@ -64,9 +66,9 @@ public class PIDFTuner extends OpMode {
     public void loop() {
         robot.update();
         telemetry.addData("Velocity", robot.launchMotor.getVelocity());
-        telemetry.addData("X Cord", robot.robotPosition.getX());
-        telemetry.addData("Y Cord", robot.robotPosition.getY());
-        telemetry.addData("Theta", robot.turret.getTheta());
+        telemetry.addData("X Cord", robot.robotPosition.x());
+        telemetry.addData("Y Cord", robot.robotPosition.y());
+        //telemetry.addData("Theta", robot.turret.getTheta());
 
         if (gamepad2.rightTriggerWasPressed()) {
             robot.launcher.switchStateSwitcher();
