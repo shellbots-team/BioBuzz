@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Core;
+package org.firstinspires.ftc.teamcode.Opmodes;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_WITHOUT_ENCODER;
 import static org.firstinspires.ftc.teamcode.Core.Robot.Alliance.BLUE;
@@ -6,7 +6,6 @@ import static org.firstinspires.ftc.teamcode.Core.Robot.Alliance.RED;
 import static org.firstinspires.ftc.teamcode.Core.Robot.DriveMode.PEDRO;
 import static org.firstinspires.ftc.teamcode.Core.Robot.DriveMode.STANDARD_ROBOT_CENTRIC;
 
-import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.panels.Panels;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
@@ -15,6 +14,10 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
+
+import org.firstinspires.ftc.teamcode.Core.FramerateCalculator;
+import org.firstinspires.ftc.teamcode.Core.Robot;
+import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 import java.util.Objects;
 
@@ -38,6 +41,7 @@ public class ShellBotsTeleOp extends OpMode {
     private final FramerateCalculator fps = new FramerateCalculator(runtime);
     private double speed = 0.75;
 
+
     private boolean automatedDrive;
 
     Follower teleFollower;
@@ -58,6 +62,7 @@ public class ShellBotsTeleOp extends OpMode {
 
     public Robot robot = null;
     public IMU imu;
+    private Follower follower;
 
 
     private boolean blackboardPositioningSucessful = true;
@@ -74,6 +79,7 @@ public class ShellBotsTeleOp extends OpMode {
      */
     public void init() {
 
+        follower = Constants.create(hardwareMap);
         // Call the initialization protocol from the Robot class.
         robot = new Robot(hardwareMap, telemetry, this);
         //teleFollower = Constants.createFollower(hardwareMap);
@@ -84,6 +90,7 @@ public class ShellBotsTeleOp extends OpMode {
 
         getAllianceFromBlackboard(BLUE);
 
+        /*
         Pose startingPose = grabStartPose();
 
         robot.robotPosition = new Pose(
@@ -91,6 +98,7 @@ public class ShellBotsTeleOp extends OpMode {
                 startingPose.y(),
                 startingPose.heading()
         );
+         */
 
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(10, 0, 0, 12.31842);
 
@@ -100,10 +108,10 @@ public class ShellBotsTeleOp extends OpMode {
         // Tell the driver that initialization is complete.
         telemetry.addData("Status", "Initialized");
     }
-
+/*
     private Pose grabStartPose() {
-        Object pedroXFromBB = blackboard.getOrDefault("PedroX", 72.0);
-        Object pedroYFromBB = blackboard.getOrDefault("PedroY", 72.0);
+        Object pedroXFromBB = blackboard.getOrDefault("PedroX", 72);
+        Object pedroYFromBB = blackboard.getOrDefault("PedroY", 72);
         Object pedroHeadingFromBB =  blackboard.getOrDefault("PedroHeading", Math.PI / 2);
 
         double goodX = 72;
@@ -127,6 +135,7 @@ public class ShellBotsTeleOp extends OpMode {
         }
         return new Pose(goodX, goodY, goodHeading);
     }
+ */
 
     private void getAllianceFromBlackboard(Robot.Alliance defaultAlliance) {
         if (Objects.equals(blackboard.get(ALLIANCE_KEY), "RED")) {
@@ -158,12 +167,27 @@ public class ShellBotsTeleOp extends OpMode {
         robot.enableBrakes();
         robot.stopperServo.setPosition(1);
         robot.intake.flowerBarUp();
+        Pose startPose =new Pose(0, 123.0533, Math.toRadians(0));
+        follower.setPose(startPose);
     }
 
     /**
      * Code to run REPEATEDLY after the driver hits PLAY but before they hit STOP
      */
     public void loop() {
+        follower.manual(
+                -gamepad1.left_stick_y,
+                gamepad1.left_stick_x,
+                gamepad1.right_stick_x
+        );
+        Pose robotPose = follower.pose(); // returns a Pose object
+        telemetry.addData("Robot X", robotPose.x());
+        telemetry.addData("Robot Y", robotPose.y());
+        telemetry.addData("Robot Heading", (robotPose.heading()));
+
+        robot.currentPose = robotPose;
+
+        follower.update();
 
         robot.update();
 
@@ -184,10 +208,6 @@ public class ShellBotsTeleOp extends OpMode {
         flowerBar();
 
         launch();
-
-        switchCurrentHive();
-
-        switchLaunchPose();
 
         intakeAndOuttake();
 
@@ -211,10 +231,11 @@ public class ShellBotsTeleOp extends OpMode {
      * Code to run ONCE after the driver hits STOP
      */
     public void stop() {
+        Pose robotPose = follower.pose();
         telemetry.addData("Status", "Robot Stopped");
-        blackboard.put("PedroX", robot.robotPosition.x());
-        blackboard.put("PedroY", robot.robotPosition.y());
-        blackboard.put("PedroHeading", Math.toRadians(robot.robotPosition.heading()));
+        blackboard.put("PedroX", robotPose.x());
+        blackboard.put("PedroY", robotPose.y());
+        blackboard.put("PedroHeading", Math.toRadians(robotPose.heading()));
         if (killSwitchActivated){
             telemetry.addLine("Killswitch Hit!");
         }
@@ -299,22 +320,23 @@ public class ShellBotsTeleOp extends OpMode {
          }
      }
 
-     private void switchCurrentHive() {
-        if (gamepad2.dpadLeftWasPressed()) {
-            robot.turret.switchCurrentHive();
-        }
+     public double getX() {
+        return follower.pose().x();
      }
-     private void switchLaunchPose() {
-         if (gamepad2.squareWasPressed() && !gamepad2.start) {
-            robot.launcher.switchToFrontLaunch();
-         } else if (gamepad2.circleWasPressed()) {
-             robot.launcher.switchToSideLaunch();
-         }
-     }
+    public double getY() {
+        return follower.pose().y();
+    }
+    public double getHeading() {
+        return follower.pose().heading();
+    }
 
      private void resetTurret() {
          if (gamepad2.triangleWasPressed()) {
              robot.turretServo.setPosition(0);
+         } else if (gamepad2.squareWasPressed()) {
+             robot.turretServo.setPosition(1);
+         } else if (gamepad2.circleWasPressed()) {
+             robot.turretServo.setPosition(0.5);
          }
      }
 

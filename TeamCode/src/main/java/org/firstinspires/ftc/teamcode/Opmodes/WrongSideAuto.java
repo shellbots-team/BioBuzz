@@ -1,22 +1,23 @@
-package org.firstinspires.ftc.teamcode.Core;
+package org.firstinspires.ftc.teamcode.Opmodes;
 
 import static org.firstinspires.ftc.teamcode.Core.Robot.MoveDirection.BACKWARD;
 import static org.firstinspires.ftc.teamcode.Core.Robot.MoveDirection.FORWARD;
-import static org.firstinspires.ftc.teamcode.Core.Robot.MoveDirection.LEFT;
-import static org.firstinspires.ftc.teamcode.Core.Robot.MoveDirection.TURN_LEFT;
+import static org.firstinspires.ftc.teamcode.Core.Robot.MoveDirection.RIGHT;
 import static org.firstinspires.ftc.teamcode.Core.Robot.MoveDirection.TURN_RIGHT;
 
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.Core.AutonomousPLUS;
+import org.firstinspires.ftc.teamcode.Core.Robot;
 
-@Autonomous(group = "Core", name = "Front Flower")
-public class FrontFlowerAuto extends LinearOpMode {
+@Autonomous(group = "Core", name = "WrongSide")
+public class WrongSideAuto extends LinearOpMode {
     private Robot robot;
     private AutonomousPLUS auto;
 
     public static final String ALLIANCE_KEY = "Alliance";
-    public static final String PATTERN_KEY = "Pattern";
 
     private boolean launching = false;
     private double launchStartTime = 0;
@@ -36,44 +37,50 @@ public class FrontFlowerAuto extends LinearOpMode {
         robot.readyHardware();
         blackboard.put(ALLIANCE_KEY, "RED");
 
-        auto.speed = 0.5;
-
         waitForStart();
 
+        auto.speed = 0.5;
+
         //The code to run once play has been pressed goes here.
-        robot.launcher.switchToAutoFrontLaunch();
         robot.intake.flowerBarUp();
-        auto.moveAndStall(FORWARD, 100, 0);
+        auto.moveAndStall(FORWARD, 20, 0);
+        sleep(8500);
+        robot.turretServo.setPosition(0);
         launching = true;
         robot.launcher.switchStateSwitcherNoTurret();
         waitWhileLaunching();
         robot.launcher.stopLaunch();
-        auto.moveAndStall(LEFT, 1000, 0);
-        auto.moveAndStall(FORWARD, 1165, 0);
         robot.intake.flowerBarDown();
-        auto.moveAndStall(TURN_LEFT, 680, 0);
+        auto.moveAndStall(FORWARD, 250, 0);
+        auto.moveAndStall(RIGHT, 370, 0);
+        auto.moveAndStall(TURN_RIGHT, 1340, 0);
         robot.intake.runIntake();
-        auto.moveAndStall(FORWARD, 420, 0);
-        sleep(2000);
-        auto.moveAndStall(BACKWARD, 220, 0);
-        auto.moveAndStall(FORWARD, 50, 0);
+        auto.moveAndStall(FORWARD, 335, 0);
+        sleep(1750);
+        auto.moveAndStall(BACKWARD, 245, 0);
+        auto.moveAndStall(FORWARD, 75, 0);
         auto.moveAndStall(BACKWARD, 50, 0);
         auto.moveAndStall(FORWARD, 50, 0);
-        auto.moveAndStall(TURN_RIGHT, 1380, 0);
+        auto.moveAndStall(TURN_RIGHT, 1270, 0);
         robot.intake.stopIntake();
+        launching = true;
+        robot.launcher.switchStateSwitcherNoTurret();
+        waitWhileLaunching();
+        robot.launcher.stopLaunch();
         robot.intake.flowerBarUp();
-        auto.moveAndStall(LEFT, 1300, 0);
-        auto.moveAndStall(BACKWARD, 20, 0);
+        auto.moveAndStall(TURN_RIGHT, 100, 0);
+        auto.moveAndStall(RIGHT, 1100, 0);
+        auto.moveAndStall(FORWARD, 120, 0);
     }
+
     private void waitWhileLaunching() {
         launchStartTime = getRuntime();
         while (launching) {
             robot.launcher.update();
-            if (getRuntime() - launchStartTime >= 3.5) {
+            if (getRuntime() - launchStartTime >= 3) {
                 launching = false;
             }
             sleep(1);
         }
     }
 }
-

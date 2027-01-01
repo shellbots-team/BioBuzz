@@ -21,6 +21,7 @@ public class Launcher {
     private boolean switchState = false;
     private boolean startLaunch = false;
     private boolean startLaunchNoTurret = false;
+    public static boolean launched = false;
 
     private static double P = 15.5;
     private static double I = 0;
@@ -29,7 +30,7 @@ public class Launcher {
     private static double secondSwitchTime = 0;
 
     private double launchDistance = 0;
-    public static double launcherVelocity = 1750;
+    public static double launcherVelocity = 1720;
     private enum launchPos {
         FRONT_LAUNCH,
         SIDE_LAUNCH,
@@ -62,10 +63,10 @@ public class Launcher {
             robot.secondaryIntakeMotor.setPower(0.8);
             waiting = false;
         }
-
         switch (currentLaunchStateNoTurret) {
             case WAIT:
                 if (startLaunchNoTurret) {
+                    launched = false;
                     startLaunchNoTurret = false;
                     launch();
                     stateStallTime = robot.opmode.getRuntime();
@@ -73,26 +74,26 @@ public class Launcher {
                 }
                 break;
             case LAUNCH:
-                if (robot.opmode.getRuntime() - stateStallTime >= 4) {
+                if (robot.opmode.getRuntime() - stateStallTime >= 3) {
                     stopLaunch();
+                    launched = true;
                     currentLaunchStateNoTurret = LaunchStateNoTurret.WAIT;
                 }
                 break;
         }
         //TODO replace timer in AIM case to limelight checking if the turret is locked on
-        /*
         switch (currentLaunchState) {
             case WAIT:
                 if (startLaunch) {
+                    launched = false;
                     //setLauncherVelocity(getLaunchDistance());
                     startLaunch = false;
-                    robot.turret.aim();
                     stateStallTime = robot.opmode.getRuntime();
                     currentLaunchState = LaunchState.AIM;
                 }
                 break;
             case AIM:
-                if (robot.opmode.getRuntime() - stateStallTime >= 0.25) {
+                if (robot.opmode.getRuntime() - stateStallTime >= 0) {
                     launch();
                     currentLaunchState = LaunchState.LAUNCH;
                 }
@@ -100,12 +101,11 @@ public class Launcher {
             case LAUNCH:
                 if (robot.opmode.getRuntime() - stateStallTime >= 3) {
                     stopLaunch();
+                    launched = true;
                     currentLaunchState = LaunchState.WAIT;
                 }
                 break;
         }
-
-         */
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, I, D, F);
         robot.launchMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
         robot.telemetry.addData("Launcher State", currentLaunchStateNoTurret);
@@ -115,6 +115,7 @@ public class Launcher {
         robot.telemetry.addData("Launch Velocity", robot.launchMotor.getVelocity());
         robot.telemetry.addData("Target Velocity", launcherVelocity);
         robot.telemetry.addData("Launch Pose", currentLaunchPos);
+        robot.telemetry.addData("Have we launched?", haveWeLaunched());
     }
 /*
     private double getLaunchDistance() {
@@ -136,22 +137,15 @@ public class Launcher {
         startLaunch = true;
     }
 
-    public void switchToFrontLaunch() {
-        launcherVelocity = 1700;
-        currentLaunchPos = launchPos.FRONT_LAUNCH;
+    public boolean haveWeLaunched() {
+        return launched;
     }
-    public void switchToSideLaunch() {
-        launcherVelocity = 1780;
-        currentLaunchPos = launchPos.SIDE_LAUNCH;
+    public boolean compareLaunched() {
+        return true;
     }
-    public void switchToAutoFrontLaunch() {
-        launcherVelocity = 1670;
-        currentLaunchPos = launchPos.AUTO_LAUNCH;
-    }
-    public void switchToAutoSideLaunch() {
-        launcherVelocity = 1660;
-        currentLaunchPos = launchPos.AUTO_LAUNCH;
-    }
+
+
+
     /**
      * sets a timer for the new ball to get pushed back to the transfer servos, then switches the state in the launcher state machine
      */

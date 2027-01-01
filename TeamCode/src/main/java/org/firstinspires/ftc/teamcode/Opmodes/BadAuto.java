@@ -1,7 +1,10 @@
-package org.firstinspires.ftc.teamcode.Core;
+package org.firstinspires.ftc.teamcode.Opmodes;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+
+import org.firstinspires.ftc.teamcode.Core.AutonomousPLUS;
+import org.firstinspires.ftc.teamcode.Core.Robot;
 
 @Autonomous(group = "Core", name = "BadAuto")
 public class BadAuto extends LinearOpMode {

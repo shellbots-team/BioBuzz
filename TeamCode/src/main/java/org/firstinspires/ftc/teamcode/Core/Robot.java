@@ -9,6 +9,7 @@ import android.annotation.SuppressLint;
 import com.bylazar.panels.Panels;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
+import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -53,6 +54,7 @@ public class Robot {
     public Intake intake;
     public Launcher launcher;
     public Turret turret;
+    public IvyCommands ivyCommands;
 
     public DriveMode controlMode;//STANDARD_ROBOT_CENTRIC;
     public IMU.Parameters imuParameters;
@@ -71,6 +73,8 @@ public class Robot {
     public Pose robotPosition;
 
     public boolean callPartialPedro = true;
+
+    public Pose currentPose = new Pose (2.305, 123.0533, 0);
 
 
     public Panels panels;
@@ -139,6 +143,7 @@ public class Robot {
         intake = new Intake(this);
         launcher = new Launcher(this);
         turret = new Turret(this);
+        ivyCommands = new IvyCommands(this);
 
         //This is new..
         telemetry.addData("Status", "Initialized");
@@ -256,6 +261,9 @@ public class Robot {
                 backRightDrive.setPower(backRightPos);
                 break;
         }
+    }
+    public Pose getCurrentPose() {
+        return currentPose;
     }
 
     /**
